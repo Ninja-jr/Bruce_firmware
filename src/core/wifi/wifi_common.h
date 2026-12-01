@@ -76,6 +76,9 @@ bool _connectToWifiNetwork(const String &ssid, const String &pwd, int32_t channe
  */
 bool _setupAP();
 
+/**
+ * @brief Background task that syncs clock/timezone when Wi-Fi is ready and radios are idle
+ */
 void updateTimezoneTask(void *pvParameters);
 
 #endif
