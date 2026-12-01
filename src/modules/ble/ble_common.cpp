@@ -97,14 +97,15 @@ void stopBLEStack() {
         pBLEScan = nullptr;
     }
 
-    if (is_ble_inited || BLEDevice::isInitialized()) {
+    if (is_ble_inited) {
 #if !defined(LITE_VERSION)
         if (BLEStateManager::isBLEActive() || BLEStateManager::getActiveClientCount() > 0) {
             BLEStateManager::deinitBLE(true);
         } else
 #endif
-        {
-            BLEDevice::deinit(true);
+            if (BLEDevice::getScan() != nullptr || BLEDevice::getAdvertising() != nullptr ||
+                BLEDevice::getServer() != nullptr || BLEConnected) {
+            BLEDevice::deinit();
         }
     }
 
@@ -139,12 +140,13 @@ bool ble_scan_setup() {
     RAM_LOG("ble-scan pre-init");
 
     // FIX: Always try to init - if already init'd, it's a no-op
-    if (!radioHasMemForBle() || !radioSafeBleInit("")) {
-        displayError(radioLowRamError("Low RAM: free WiFi/SD"), true);
+    if (!radioHasMemForBle()) {
+        displayError("Low RAM: free WiFi/SD first", true);
         returnToMenu = true;
         return false;
     }
 
+    BLEDevice::init("");
     is_ble_inited = true;
 
     RAM_LOG("ble-scan post-init");
