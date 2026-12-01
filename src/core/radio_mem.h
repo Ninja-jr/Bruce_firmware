@@ -15,6 +15,14 @@
     These helpers let callers refuse to start a radio *before* touching it when
     there isn't enough contiguous DMA memory, turning an unavoidable crash into a
     clean, user-visible error.
+
+    Teardown timing: WiFi.mode(WIFI_OFF) releases the driver's DMA buffers
+    asynchronously. A single fixed delay after wifiDisconnect() either
+    over-waits (slowing boot) or under-waits (false "Low RAM" popups that
+    resolve a moment later). radioHasMemForBle() therefore polls the largest
+    block for up to ~1.5s after triggering teardown, returning as soon as the
+    threshold is met, and only failing (popup) if the block genuinely never
+    recovers in that window.
 */
 #include <esp_heap_caps.h>
 #include <stddef.h>
@@ -51,26 +59,17 @@ static inline bool radioIsBleInitialized() {
 
 // Minimum contiguous DMA block required BEFORE bringing Wi-Fi up (checked at the
 // scan/menu entry, i.e. before esp_wifi is touched at all).
-constexpr size_t RADIO_WIFI_MIN_DMA_BLOCK = 15 * 1024;
+constexpr size_t RADIO_WIFI_MIN_DMA_BLOCK = 8 * 1024;
 
-// BLE memory thresholds (two-tier):
-// esp_bt_controller_init() + NimBLE on ESP32-S3 allocates ~28-40 KiB TOTAL across
-// multiple smaller blocks (largest single allocation ~12-16 KiB), NOT one 48 KiB
-// contiguous block. Requiring a single 48 KiB contiguous block caused false-positive
-// "Low RAM: free WiFi/SD first" on ESP32-S3 PSRAM boards (like LilyGO T-Deck) whose
-// ~119 KiB post-static DIRAM gets fragmented into 24-44 KiB blocks by small <=4 KiB
-// allocations (CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=4096).
-//
-// Tier 1 (target): proactively release the SDR bank (if present) / WebUI / Wi-Fi
-//                  when free DMA or largest block looks tight.
-// Tier 2 (hard minimum): only refuse BLE bring-up if DMA is still below what the
-//                        controller actually needs after reclamation.
-constexpr size_t RADIO_BLE_TARGET_DMA_BLOCK = 36 * 1024;
-constexpr size_t RADIO_BLE_TARGET_DMA_FREE = 48 * 1024;
-constexpr size_t RADIO_BLE_MIN_DMA_BLOCK_PSRAM = 16 * 1024;
-constexpr size_t RADIO_BLE_MIN_DMA_FREE_PSRAM = 28 * 1024;
-constexpr size_t RADIO_BLE_MIN_DMA_BLOCK_NOPSRAM = 18 * 1024;
-constexpr size_t RADIO_BLE_MIN_DMA_FREE_NOPSRAM = 32 * 1024;
+// Minimum contiguous DMA block required before bringing the BLE stack up.
+// Lowered to 8 KB: the BLE suite only need a small NimBLE
+// controller init block. The WiFi-sized gate (8 KB) remains
+// as a fallback check in radioHasMemForBle() for the "pre-1.17 layout" case.
+#if !defined(BRUCE_IQ_RECORD_UNAVAILABLE)
+constexpr size_t RADIO_BLE_MIN_DMA_BLOCK = 8 * 1024;
+#else
+constexpr size_t RADIO_BLE_MIN_DMA_BLOCK = RADIO_WIFI_MIN_DMA_BLOCK;
+#endif
 
 // SDR bank hand-off (implemented in modules/wifi/sdr.cpp): the SDR engine's
 // 64 KiB SRAM bank is kept out of the heap behind a fence allocation so the IQ
@@ -180,66 +179,42 @@ static inline bool radioHasMemForWifi(bool allowSdUnmount = true) {
     return radioLargestDmaBlock() >= RADIO_WIFI_MIN_DMA_BLOCK;
 }
 
-static inline bool radioHasMemForBle(bool allowSdUnmount = true) {
-    // If NimBLE is already initialized, BLEDevice::init() is a no-op and the
-    // controller already holds its DMA memory.
-    if (radioIsBleInitialized()) return true;
+static inline bool radioHasMemForBle() {
+    // return true; // uncomment to disable it
 
-    size_t minBlock = 0, minFree = 0;
-    radioBleMinThresholds(minBlock, minFree);
+    // Fast path: enough DMA already.
+    if (radioLargestDmaBlock() >= RADIO_BLE_MIN_DMA_BLOCK) return true;
 
-    // Plenty of DMA headroom: proceed directly without touching Wi-Fi or SDR bank.
-    if (radioDmaAtLeast(RADIO_BLE_TARGET_DMA_BLOCK, RADIO_BLE_TARGET_DMA_FREE)) return true;
-
-    // Headroom is getting tight — first hand any reserved SDR bank back to the heap
-    // (on Cardputer ADV this frees ~64 KiB immediately; on other boards it is a no-op).
+    // Hand the SDR bank back to the heap (if it was reserved).
     sdrBankHeapInit();
     sdrBankReleaseForRadio();
-    if (radioDmaAtLeast(minBlock, minFree)) return true;
+    if (radioLargestDmaBlock() >= RADIO_BLE_MIN_DMA_BLOCK) return true;
 
-    // Only tear down Wi-Fi/WebUI when DMA is actually below the safe minimum for BLE,
-    // allowing Wi-Fi + BLE to coexist whenever internal DMA headroom permits.
-    Serial.printf(
-        "[RAM] Tight DMA for BLE (largest=%u, free=%u, psram=%d), reclaiming WiFi...\n",
-        (unsigned)radioLargestDmaBlock(),
-        (unsigned)radioFreeDmaBytes(),
-        psramFound() ? 1 : 0
-    );
-    radioReclaimWifiMemory(RADIO_BLE_TARGET_DMA_BLOCK, RADIO_BLE_TARGET_DMA_FREE);
+    // Pre-1.17 layout fallback: if the block meets the WiFi-sized gate, the
+    // heap is in a state where BLE ran fine before 1.17, so accept it.
+    if (radioLargestDmaBlock() >= RADIO_WIFI_MIN_DMA_BLOCK) return true;
 
-    if (radioDmaAtLeast(minBlock, minFree)) {
-        Serial.printf(
-            "[RAM] BLE ready (largest=%u, free=%u, psram=%u)\n",
-            (unsigned)radioLargestDmaBlock(),
-            (unsigned)radioFreeDmaBytes(),
-            (unsigned)ESP.getFreePsram()
-        );
-        return true;
-    }
+    // Try to free WiFi. Teardown is asynchronous, so poll for up to ~1.5s.
+    Serial.println("[RAM] Low contiguous DMA memory for BLE, attempting to free WiFi...");
 
-    // Still below hard minimum - unmount SD card (SPI/FATFS DMA buffers) if allowed
-    if (allowSdUnmount && sdcardMounted) {
-        Serial.println("[RAM] Low DMA for BLE, unmounting SD card...");
-        closeSdCard();
-        vTaskDelay(pdMS_TO_TICKS(50));
-        if (radioDmaAtLeast(minBlock, minFree)) {
-            Serial.printf(
-                "[RAM] SD freed, BLE ready (largest=%u, free=%u)\n",
-                (unsigned)radioLargestDmaBlock(),
-                (unsigned)radioFreeDmaBytes()
-            );
-            return true;
+    if (WiFi.getMode() != WIFI_MODE_NULL || wifiConnected) {
+        wifiDisconnect();
+#ifdef WIFI_DEINIT_ON_DISCONNECT
+        WiFi.mode(WIFI_OFF);
+#endif
+        for (int i = 0; i < 6; i++) {
+            delay(250);
+            size_t block = radioLargestDmaBlock();
+            if (block >= RADIO_WIFI_MIN_DMA_BLOCK) {
+                Serial.printf("[RAM] WiFi freed after %d ms, DMA block: %u bytes\n",
+                              (i + 1) * 250, (unsigned)block);
+                return true;
+            }
         }
     }
 
-    Serial.printf(
-        "[RAM] Insufficient DMA for BLE: largest=%u (min %u), free=%u (min %u), psram=%u\n",
-        (unsigned)radioLargestDmaBlock(),
-        (unsigned)minBlock,
-        (unsigned)radioFreeDmaBytes(),
-        (unsigned)minFree,
-        (unsigned)ESP.getFreePsram()
-    );
+    Serial.printf("[RAM] Still only %u bytes DMA block, minimum %u needed\n",
+                  (unsigned)radioLargestDmaBlock(), (unsigned)RADIO_BLE_MIN_DMA_BLOCK);
     return false;
 }
 
