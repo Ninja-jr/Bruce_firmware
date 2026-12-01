@@ -10,7 +10,6 @@
 #include "esp_wifi.h"
 #include "modules/ble/ble_common.h"
 #include <array>
-#include <ctime>
 #include <esp_event.h>
 #include <esp_netif.h>
 #include <globals.h>
@@ -18,26 +17,7 @@
 static TaskHandle_t timezoneTaskHandle = NULL;
 static bool wifiTransitioning = false;
 
-static constexpr unsigned long TIMEZONE_INITIAL_DELAY_MS = 5000UL;
-static constexpr unsigned long TIMEZONE_RETRY_INTERVAL_MS = 120000UL; // 2-minute grace retry
-static constexpr unsigned long TIMEZONE_POLL_STEP_MS = 1000UL;
-static constexpr time_t MIN_VALID_EPOCH_SEC = 1735689600L; // 2025-01-01T00:00:00Z
-
-static bool isClockTimeSynced() {
-    time_t now = time(nullptr);
-    if (now < MIN_VALID_EPOCH_SEC) {
-        uint32_t rtcEpoch = (uint32_t)rtc.getEpoch();
-        if (rtcEpoch >= (uint32_t)MIN_VALID_EPOCH_SEC) { now = (time_t)rtcEpoch; }
-    }
-    return clock_set && (now >= MIN_VALID_EPOCH_SEC);
-}
-
-static bool isRadioReadyForTimeSync() {
-    if (wifiTransitioning) return false;
-    if (!wifiConnected || !WiFi.isConnected() || WiFi.status() != WL_CONNECTED) return false;
-    if (WiFi.scanComplete() == WIFI_SCAN_RUNNING) return false;
-    return true;
-}
+static constexpr unsigned long TIMEZONE_START_DELAY_MS = 30000UL;
 
 static void setConfiguredWifiHostname() {
     const char *hostname = bruceConfig.wifiHostnameEnabled ? bruceConfig.wifiHostname.c_str() : "esp32 bruce";
@@ -494,38 +474,11 @@ bool wifiConnecttoKnownNet(void) {
 }
 
 void updateTimezoneTask(void *pvParameters) {
-    // Initial settle delay after connection
-    vTaskDelay(TIMEZONE_INITIAL_DELAY_MS / portTICK_PERIOD_MS);
+    // Wait 30s for connection and early radio/memory activity to settle before syncing
+    vTaskDelay(TIMEZONE_START_DELAY_MS / portTICK_PERIOD_MS);
 
-    unsigned long lastAttemptMs = 0UL;
-    bool hasAttempted = false;
-
-    for (;;) {
-        // 1. Check sync status first; halt once synced
-        if (isClockTimeSynced()) {
-            break;
-        }
-
-        // 2. Respect grace cooldown after an attempt
-        unsigned long nowMs = millis();
-        if (hasAttempted && ((nowMs - lastAttemptMs) < TIMEZONE_RETRY_INTERVAL_MS)) {
-            vTaskDelay(TIMEZONE_POLL_STEP_MS / portTICK_PERIOD_MS);
-            continue;
-        }
-
-        // 3. Only run when station Wi-Fi is up and radios aren't mid-transition/scan
-        if (isRadioReadyForTimeSync()) {
-            lastAttemptMs = millis();
-            hasAttempted = true;
-            updateClockTimezone();
-
-            if (isClockTimeSynced()) {
-                break;
-            }
-        }
-
-        vTaskDelay(TIMEZONE_POLL_STEP_MS / portTICK_PERIOD_MS);
-    }
+    // Only update timezone if Wi-Fi is still connected
+    if (WiFi.isConnected() && wifiConnected) { updateClockTimezone(); }
 
     // Clear the task handle before deleting
     timezoneTaskHandle = NULL;
