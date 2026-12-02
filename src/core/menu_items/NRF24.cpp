@@ -41,7 +41,6 @@ void NRF24Menu::configMenu() {
             {bruceConfigPins.NRF24_presets[i].label,
              [this, i]() {
                  bruceConfigPins.setNrf24Pins(bruceConfigPins.NRF24_presets[i].pins);
-                 bruceConfigPins.setCC1101Pins(bruceConfigPins.NRF24_presets[i].pins);
              }}
         );
     }
