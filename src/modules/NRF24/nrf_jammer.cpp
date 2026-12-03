@@ -4,7 +4,7 @@
 #include "nrf_common.h"
 #include <globals.h>
 
-static constexpr unsigned long NRF_SAFETY_TIMEOUT_MS = 30000UL;
+static constexpr unsigned long NRF_SAFETY_TIMEOUT_MS = 7200000UL;
 
 static const byte optimal_channels[] = {
     1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
