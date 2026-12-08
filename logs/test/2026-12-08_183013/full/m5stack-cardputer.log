@@ -1,0 +1,254 @@
+Processing m5stack-cardputer (board: esp32s3; platform: https://github.com/pioarduino/platform-espressif32/releases/download/55.03.39/platform-espressif32.zip; framework: arduino)
+--------------------------------------------------------------------------------
+Library Manager: Installing git+https://github.com/sayacom/WireGuard-ESP32-Arduino#feature/esp-netif
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-sql0u6dn'...
+Library Manager: WireGuard-ESP32@0.1.5+sha.90aa6b4 has been installed!
+Library Manager: Installing git+https://github.com/bmorcelli/IRremoteESP8266
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-_ce4n89v'...
+Library Manager: IRremoteESP8266@2.8.6+sha.22cd38c has been installed!
+Library Manager: Installing paulstoffregen/Time @ 1.6.1
+Downloading 0% 10% 20% 30%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: Time@1.6.1 has been installed!
+Library Manager: Installing symlink://lib/Adafruit-BusIO
+Library Manager: Adafruit BusIO@1.17.2-bruce.1 has been installed!
+Library Manager: Installing symlink://lib/Adafruit-PN532
+Library Manager: Adafruit PN532@1.3.3-bruce.1 has been installed!
+Library Manager: Resolving dependencies...
+Library Manager: Installing git+https://github.com/huckor/BER-TLV.git
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-gj42568u'...
+Library Manager: BER-TLV@0.0.0+20261208182858.sha.bd61b70 has been installed!
+Library Manager: Installing git+https://github.com/rennancockles/Arduino_MFRC522v2.git
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-n1h8e1p4'...
+Library Manager: RFID_MFRC522v2@2.0.6+sha.a6977df has been installed!
+Library Manager: Installing git+https://github.com/bmorcelli/ESP-ChameleonUltra
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-x4satrwo'...
+Library Manager: ESP Chameleon Ultra@0.0.2+sha.f66f354 has been installed!
+Library Manager: Resolving dependencies...
+Library Manager: Installing h2zero/NimBLE-Arduino
+Library Manager: Installing git+https://github.com/bmorcelli/ESP-Amiibolink
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-ttv1s_2_'...
+Library Manager: ESP Amiibolink@0.0.2+sha.fc26412 has been installed!
+Library Manager: Resolving dependencies...
+Library Manager: Installing h2zero/NimBLE-Arduino
+Library Manager: Installing git+https://github.com/rennancockles/SimpleCLI
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-qr0393a7'...
+Library Manager: SimpleCLI@1.1.4+sha.b23d377 has been installed!
+Library Manager: Installing git+https://github.com/whywilson/ESP-PN532BLE
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-slrfk5tj'...
+Library Manager: ESP PN32BLE@0.0.2+sha.542f121 has been installed!
+Library Manager: Resolving dependencies...
+Library Manager: Installing h2zero/NimBLE-Arduino
+Library Manager: Installing git+https://github.com/whywilson/ESP-PN532-UART
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-o7uppozg'...
+Library Manager: ESP PN532 UART@0.0.2+sha.879e586 has been installed!
+Library Manager: Installing git+https://github.com/whywilson/ESP-PN532Killer
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-h7t8c3ym'...
+Library Manager: ESP PN532Killer@0.0.7+sha.71bf110 has been installed!
+Library Manager: Resolving dependencies...
+Library Manager: Installing whywilson/ESP-PN532-UART
+Library Manager: Installing bblanchon/ArduinoJson
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: ArduinoJson@7.4.3 has been installed!
+Library Manager: Installing earlephilhower/ESP8266SAM @ ^1.1.0
+Downloading 0% 10% 20% 30% 40% 50%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: ESP8266SAM@1.1.0 has been installed!
+Library Manager: Installing mikalhart/TinyGPSPlus
+Downloading 0% 10% 20% 30% 40% 50%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: TinyGPSPlus@1.1.0 has been installed!
+Library Manager: Installing tinyu-zhao/FFT @ ^0.0.1
+Downloading 0% 10%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70%
+Library Manager: FFT@0.0.1 has been installed!
+Library Manager: Installing h2zero/NimBLE-Arduino @ 2.5.1
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: NimBLE-Arduino@2.5.1 has been installed!
+Library Manager: Installing nrf24/RF24 @ 1.4.11
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: RF24@1.4.11 has been installed!
+Library Manager: Installing Bodmer/JPEGDecoder
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: JPEGDecoder@2.0.0 has been installed!
+Library Manager: Installing git+https://github.com/bmorcelli/SmartRC-CC1101-Driver-Lib/
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-3lf4s7__'...
+Library Manager: SmartRC-CC1101-Driver-Lib@2.5.7+sha.7bba521 has been installed!
+Library Manager: Installing git+https://github.com/BruceDevices/mquickjs#0.0.6
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-zzzo1s92'...
+Note: switching to '169b5ea7723bf43d7be9631a14f9c2a1ed8c69e1'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Library Manager: mquickjs@0.0.6+sha.169b5ea has been installed!
+Library Manager: Installing git+https://github.com/bmorcelli/OneWire#patch-1
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-mxp12e_g'...
+Library Manager: OneWire@2.3.8+sha.42e045e has been installed!
+Library Manager: Installing git+https://github.com/bmorcelli/ESP32-PsRamFS#patch-1
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-5rvdlzp_'...
+Library Manager: ESP32-PSRamFS@1.0.6+sha.5ace2e6 has been installed!
+Library Manager: Installing bitbank2/AnimatedGIF
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: AnimatedGIF@2.2.3 has been installed!
+Library Manager: Installing bitbank2/PNGdec @ ^1.1.2
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: PNGdec@1.1.6 has been installed!
+Library Manager: Installing ESP32Async/ESPAsyncWebServer
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: ESPAsyncWebServer@3.12.1 has been installed!
+Library Manager: Resolving dependencies...
+Library Manager: Installing ESP32Async/AsyncTCP @ ^3.5.0
+Downloading 0% 10% 20% 30% 40%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: AsyncTCP@3.6.1 has been installed!
+Library Manager: Installing fastled/FastLED @ 3.10.3
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: FastLED@3.10.3 has been installed!
+Library Manager: Installing jgromes/RadioLib @ ^7.4.0
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: RadioLib@7.8.1 has been installed!
+Library Manager: Installing git+https://github.com/lewisxhe/ST25R3916-fork#0c8e00f49d12881d1cff6d6f0879b90ce7ed4033
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-fmos9avv'...
+HEAD is now at 0c8e00f Rename the property name
+Library Manager: ST25R3916-fork@1.1.0+sha.0c8e00f has been installed!
+Library Manager: Installing git+https://github.com/lewisxhe/NFC-RFAL-fork#7bde4587ea44c36c178a43d083d7a7345c1e4cfe
+git version 2.56.1
+Cloning into '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-jn2nlk90'...
+HEAD is now at 7bde458 Rename the property name
+Library Manager: NFC-RFAL-fork@1.0.1+sha.7bde458 has been installed!
+Library Manager: Installing adafruit/Adafruit TCA8418 @ ^1.0.2
+Downloading 0% 10% 20%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: Adafruit TCA8418@1.0.2 has been installed!
+Library Manager: Resolving dependencies...
+Library Manager: Installing Adafruit SH110X
+Downloading 0% 10% 20%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: Adafruit SH110X@2.1.15 has been installed!
+Library Manager: Resolving dependencies...
+Library Manager: Installing Adafruit GFX Library
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: Adafruit GFX Library@2.0.0 has been installed!
+Library Manager: Resolving dependencies...
+Verbose mode can be enabled via `-v, --verbose` option
+[GZIP & EMBED INTO HEADER] - Processing 4 files.
+[DONE] Gzipped files embedded into /home/runner/work/Bruce_firmware/Bruce_firmware/include/webFiles.h
+a31c20af84d4aa73d94ac2ea57bcf6ac743bff534435e256d2acb5068abd1d53 a31c20af84d4aa73d94ac2ea57bcf6ac743bff534435e256d2acb5068abd1d53
+Patching library conflicts with ESP32 core...
+Patched: .pio/libdeps/m5stack-cardputer/ESP8266SAM/src/render.c
+Patched: .pio/libdeps/m5stack-cardputer/ESP8266SAM/src/render.c
+Patched: .pio/libdeps/m5stack-cardputer/JPEGDecoder/src/picojpeg.c
+Patched: .pio/libdeps/m5stack-cardputer/JPEGDecoder/src/picojpeg.c
+Patched: .pio/libdeps/m5stack-cardputer/ESP Amiibolink/src/amiibolink.h
+Patched: .pio/libdeps/m5stack-cardputer/ESP Chameleon Ultra/src/chameleonUltra.h
+Patched: .pio/libdeps/m5stack-cardputer/ESP PN32BLE/src/pn532_ble.h
+Patched: .pio/libdeps/m5stack-cardputer/ST25R3916-fork/src/rfal_rfst25r3916.cpp
+Patched: .pio/libdeps/m5stack-cardputer/ST25R3916-fork/src/rfal_rfst25r3916.cpp
+Patched: .pio/libdeps/m5stack-cardputer/ST25R3916-fork/src/rfal_rfst25r3916.cpp
+Patched: .pio/libdeps/m5stack-cardputer/ST25R3916-fork/src/rfal_rfst25r3916.h
+Patched: .pio/libdeps/m5stack-cardputer/ST25R3916-fork/src/rfal_rfst25r3916.cpp
+Patched: .pio/libdeps/m5stack-cardputer/ST25R3916-fork/src/st25r3916_interrupt.cpp
+Patched: .pio/libdeps/m5stack-cardputer/ST25R3916-fork/src/st25r3916_interrupt.cpp
+Patched: .pio/libdeps/m5stack-cardputer/ST25R3916-fork/src/rfal_rfst25r3916.cpp
+Patched: .pio/libdeps/m5stack-cardputer/NFC-RFAL-fork/src/rfal_nfca.h
+Patched: .pio/libdeps/m5stack-cardputer/NFC-RFAL-fork/src/rfal_nfca.cpp
+Patched: .pio/libdeps/m5stack-cardputer/NFC-RFAL-fork/src/rfal_nfca.cpp
+Patched: .pio/libdeps/m5stack-cardputer/NFC-RFAL-fork/src/rfal_nfca.cpp
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32s3.html
+PLATFORM: Espressif 32 (55.3.39) > Espressif ESP32-S3 (generic, 16M Flash 8M OPI PSRAM)
+HARDWARE: ESP32S3 240MHz, 320KB RAM, 8MB Flash
+DEBUG: Current (esp-builtin) On-board (esp-builtin) External (cmsis-dap, esp-bridge, esp-prog, esp-prog-2, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - contrib-piohome @ 3.4.4 
+ - framework-arduinoespressif32 @ 3.3.9 
+ - framework-arduinoespressif32-libs @ 5.5.4+sha.735507283d 
+ - tool-esp-rom-elfs @ 2024.10.11 
+ - tool-esptoolpy @ 5.3.0 
+ - tool-xtensa-esp-elf-gdb @ 17.1.0+20260402 
+ - toolchain-xtensa-esp-elf @ 14.2.0+20260121
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Library Manager: Installing LibSSH-ESP32
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: LibSSH-ESP32@5.10.0 has been installed!
+Library Manager: Installing NTPClient @ 3.2.1
+Downloading 0% 10%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: NTPClient@3.2.1 has been installed!
+Library Manager: Installing ESP32Time @ 2.0.6
+Library Manager: Warning! Package Mirror: [Errno 2] No such file or directory: '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-dyr36quq'
+Library Manager: Looking for another mirror...
+Library Manager: Warning! Package Mirror: [Errno 2] No such file or directory: '/home/runner/work/Bruce_firmware/Bruce_firmware/.pio/cache/tmp/pkg-installing-f7drfmky'
+Library Manager: Looking for another mirror...
+PackageException: Could not install package 'ESP32Time @ 2.0.6' for 'linux_x86_64' system:
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/platformio/builder/main.py", line 173:
+    env.SConscript("$BUILD_SCRIPT")
+  File "/home/runner/.platformio/packages/tool-scons/scons-local-4.11.1/SCons/Script/SConscript.py", line 625:
+    return _SConscript(self.fs, *files, **subst_kw)
+  File "/home/runner/.platformio/packages/tool-scons/scons-local-4.11.1/SCons/Script/SConscript.py", line 284:
+    exec(compile(scriptdata, scriptname, 'exec'), call_stack[-1].globals)
+  File "/home/runner/.platformio/platforms/espressif32/builder/main.py", line 1824:
+    target_elf = env.BuildProgram()
+  File "/home/runner/.platformio/packages/tool-scons/scons-local-4.11.1/SCons/Util/envs.py", line 302:
+    return self.method(*nargs, **kwargs)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/platformio/builder/tools/piobuild.py", line 63:
+    env.ProcessProjectDeps()
+  File "/home/runner/.platformio/packages/tool-scons/scons-local-4.11.1/SCons/Util/envs.py", line 302:
+    return self.method(*nargs, **kwargs)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/platformio/builder/tools/piobuild.py", line 153:
+    plb = env.ConfigureProjectLibBuilder()
+  File "/home/runner/.platformio/packages/tool-scons/scons-local-4.11.1/SCons/Util/envs.py", line 302:
+    return self.method(*nargs, **kwargs)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/platformio/builder/tools/piolib.py", line 1204:
+    project.install_dependencies()
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/platformio/builder/tools/piolib.py", line 1005:
+    lm.install(spec)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/platformio/package/manager/_install.py", line 47:
+    pkg = self._install(spec, skip_dependencies=skip_dependencies, force=force)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/platformio/package/manager/_install.py", line 111:
+    raise PackageException(
+========================= [FAILED] Took 78.75 seconds =========================
+
+Environment        Status    Duration
+-----------------  --------  ------------
+m5stack-cardputer  FAILED    00:01:18.752
+==================== 1 failed, 0 succeeded in 00:01:18.752 ====================
