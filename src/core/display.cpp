@@ -5,6 +5,7 @@
 #include "mykeyboard.h"
 #include "settings.h" //for timeStr
 #include "utils.h"
+#include "modules/others/system_sounds.h"
 #include <JPEGDecoder.h>
 #include <interface.h> //for charging ischarging to print charging indicator
 #include <memory>
@@ -942,11 +943,13 @@ int loopOptions(
                 index += pageJumpSize;
                 if (index >= static_cast<int>(options.size())) index = static_cast<int>(options.size()) - 1;
                 redraw = true;
+                soundSystemNavigate();
             }
             if (check(PrevPagePress)) {
                 index -= pageJumpSize;
                 if (index < 0) index = 0;
                 redraw = true;
+                soundSystemNavigate();
             }
         }
 
@@ -958,6 +961,7 @@ int loopOptions(
         if (EscPress && PrevPress) EscPress = false;
 #endif
         if (menuType != MENU_TYPE_MAIN && check(EscPress)) {
+            soundSystemBack();
             index = -1;
             break;
         }
@@ -983,6 +987,7 @@ int loopOptions(
 
                 devModeCounter = 0;
                 redraw = true;
+                soundSystemNavigate();
             }
         }
 
@@ -1008,12 +1013,14 @@ int loopOptions(
             check(UpPress);
             check(DownPress);
             devModeCounter = 0;
+            bool rotaryMoved = false;
             while (rotarySteps > 0) {
                 int prevEnabled = findNextEnabled(index, -1);
                 if (prevEnabled < 0) break;
                 index = prevEnabled;
                 rotarySteps--;
                 redraw = true;
+                rotaryMoved = true;
             }
             while (rotarySteps < 0) {
                 int nextEnabled = findNextEnabled(index, +1);
@@ -1022,7 +1029,9 @@ int loopOptions(
                 index = nextEnabled;
                 rotarySteps++;
                 redraw = true;
+                rotaryMoved = true;
             }
+            if (rotaryMoved) soundSystemNavigate();
             vTaskDelay(4 / portTICK_PERIOD_MS);
             PrevPress = false;
             NextPress = false;
@@ -1038,6 +1047,7 @@ int loopOptions(
                 int prevEnabled = findNextEnabled(index, -1);
                 if (prevEnabled >= 0) index = prevEnabled;
                 redraw = true;
+                soundSystemNavigate();
 #else
                 long _tmp = millis();
 #ifndef HAS_ENCODER // T-Embed doesn't need it
@@ -1062,6 +1072,7 @@ int loopOptions(
                 LongPress = false;
 #endif
                 if (millis() - _tmp > 700) { // longpress detected to exit
+                    soundSystemBack();
                     index = -1;
                     break;
                 } else {
@@ -1069,6 +1080,7 @@ int loopOptions(
                     int prevEnabled = findNextEnabled(index, -1);
                     if (prevEnabled >= 0) index = prevEnabled;
                     redraw = true;
+                    soundSystemNavigate();
                 }
 #endif
             }
@@ -1078,6 +1090,7 @@ int loopOptions(
                 if (nextEnabled >= 0) {
                     if (!bruceConfig.devMode && nextEnabled <= index) devModeCounter++;
                     index = nextEnabled;
+                    soundSystemNavigate();
                 }
                 redraw = true;
             }
@@ -1102,6 +1115,7 @@ int loopOptions(
             }
             if (chosen >= options.size() || !options[chosen].enabled) continue;
             Serial.println("Selected: " + String(options[chosen].label));
+            soundSystemConfirm();
             options[chosen].operation();
             break;
         }
