@@ -53,11 +53,18 @@ on:
           - "m5stack-core16mb"
           - "m5stack-core4mb"
           - "m5stack-cores3"
+          - "m5stack-stackchan"
+          - "m5stack-tab5"
           - "m5stack-dinmeter"
           - "esp32-s3-devkitc-1"
           - "esp32-s3-devkitc-1-psram"
           - "esp32-c5"
           - "esp32-c5-tft"
+          - "esp32-c5-tft-ST7789-170x320"
+          - "esp32-c5-tft-ST7789-240x320"
+          - "esp-wroom32-ili9341"
+          - "esp-wroom32-st7789"
+          - "waveshare-c5-35"
           - "nm-cyd-c5"
           - "CYD-2432S028"
           - "CYD-2USB"
@@ -66,6 +73,7 @@ on:
           - "CYD-2432W328R-or-S024R"
           - "CYD-3248S035R"
           - "CYD-3248S035C"
+          - "ES3C28P"
           - "LAUNCHER_CYD-2432W328R-or-S024R"
           - "LAUNCHER_CYD-2432S028"
           - "LAUNCHER_CYD-2USB"
@@ -76,6 +84,7 @@ on:
           - "lilygo-t-embed"
           - "lilygo-t-deck"
           - "lilygo-t-watch-s3"
+          - "lilygo-t-watch-ultra"
           - "lilygo-t-deck-pro"
           - "lilygo-t-display-s3"
           - "lilygo-t-display-s3-touch"
@@ -83,12 +92,15 @@ on:
           - "lilygo-t-display-s3-touch-mmc"
           - "lilygo-t-display-S3-pro"
           - "lilygo-t-display-ttgo"
+          - "lilygo-t4"
           - "lilygo-t-hmi"
           - "lilygo-t-lora-pager"
           - "elecrow-24B"
           - "elecrow-28B"
           - "elecrow-advance-35-s3"
           - "smoochiee-board"
+          - "S3_supermini_madara"
+          - "seeedstudio-xiao-esp32s3"
           - "reaper"
           - "Phantom_S024R"
           - "LAUNCHER_Phantom_S024R"
@@ -142,7 +154,7 @@ jobs:
         run: |
           BASE="${{ github.event.inputs.base_branch }}"
           TEST_BRANCH="${{ github.event.inputs.test_branch }}"
-          
+
           if git show-ref --verify --quiet refs/heads/$TEST_BRANCH; then
             echo "✅ Test branch '$TEST_BRANCH' already exists. Checking it out..."
             git checkout $TEST_BRANCH
@@ -174,7 +186,8 @@ jobs:
         run: |
           if [ ! -f merged_prs.txt ]; then
             echo "# PRs merged into ${{ github.event.inputs.test_branch }}" > merged_prs.txt
-            echo "# Format: one PR number per line" >> merged_prs.txt
+            echo "Local PR 12 merged: no" >> merged_prs.txt
+            echo "# Format: one upstream PR number per line below" >> merged_prs.txt
             echo "# Last updated: $(date)" >> merged_prs.txt
             echo "--------------------------" >> merged_prs.txt
             echo "" >> merged_prs.txt
@@ -219,23 +232,23 @@ jobs:
           NEW_MERGED=""
           ALREADY_MERGED=0
           STRATEGY_USED="$CONFLICT_STRATEGY"
-          
+
           merge_with_strategy() {
             local PR=$1
             local STRATEGY=$2
-            
+
             if [ "$STRATEGY" = "per-file" ]; then
               echo "📋 Using per-file conflict resolution"
               if [ -f .github/conflict-rules.json ]; then
                 OURS_FILES=$(jq -r '.files | to_entries[] | select(.value == "ours") | .key' .github/conflict-rules.json 2>/dev/null)
                 THEIRS_FILES=$(jq -r '.files | to_entries[] | select(.value == "theirs") | .key' .github/conflict-rules.json 2>/dev/null)
-                
+
                 if git merge --no-edit --no-ff pr-$PR -m "chore: merge pr-$PR [skip ci]" 2>/dev/null; then
                   return 0
                 else
                   git merge --abort
                   echo "⚠️  Conflicts detected, applying per-file strategies..."
-                  
+
                   for FILE in $OURS_FILES; do
                     if git diff --name-only --diff-filter=U | grep -q "$FILE"; then
                       echo "   📄 Keeping our version for: $FILE"
@@ -243,7 +256,7 @@ jobs:
                       git add "$FILE"
                     fi
                   done
-                  
+
                   for FILE in $THEIRS_FILES; do
                     if git diff --name-only --diff-filter=U | grep -q "$FILE"; then
                       echo "   📄 Taking PR version for: $FILE"
@@ -251,13 +264,13 @@ jobs:
                       git add "$FILE"
                     fi
                   done
-                  
+
                   if git diff --name-only --diff-filter=U | grep -q "."; then
                     echo "   🔄 Auto-resolving remaining conflicts with 'ours'"
                     git checkout --ours -- .
                     git add .
                   fi
-                  
+
                   git commit --no-edit -m "chore: merge pr-$PR (per-file resolution) [skip ci]"
                   return $?
                 fi
@@ -266,7 +279,7 @@ jobs:
                 return 1
               fi
             fi
-            
+
             case "$STRATEGY" in
               "ours")
                 echo "🔒 Using 'ours' strategy - keeping our version"
@@ -315,36 +328,97 @@ jobs:
                 ;;
             esac
           }
-          
+
           echo "=========================================="
           echo "📋 Using conflict strategy: $CONFLICT_STRATEGY"
           if [ "$HAS_RULES" = "true" ]; then
             echo "📋 Per-file rules available"
           fi
           echo "=========================================="
-          
+
+          LOCAL_PR12_MERGED=false
+          if [ -f merged_prs.txt ] && grep -qE '^Local PR 12 merged:\s*yes$' merged_prs.txt; then
+            LOCAL_PR12_MERGED=true
+          fi
+
+          if [ "$LOCAL_PR12_MERGED" = "true" ]; then
+            echo "ℹ️  Local PR #12 already marked as merged (Local PR 12 merged: yes) - skipping"
+            ALREADY_MERGED=$((ALREADY_MERGED + 1))
+          else
+            echo "=========================================="
+            echo "Processing Local PR #12 (from origin)"
+            echo "=========================================="
+
+            if git fetch origin pull/12/head:pr-12 2>/dev/null || git fetch origin refs/heads/pr-12:pr-12 2>/dev/null; then
+              UNMERGED_COUNT=$(git rev-list --count HEAD..pr-12 2>/dev/null || echo "0")
+              IS_NOOP=false
+              if [ "$UNMERGED_COUNT" -eq 0 ]; then
+                IS_NOOP=true
+                echo "ℹ️  No-op merge detected for Local PR #12: 0 commits ahead of HEAD (commits already present in current branch/base, e.g., dev)"
+              else
+                echo "📦 Local PR #12 has $UNMERGED_COUNT commit(s) ahead of HEAD"
+              fi
+
+              STRATEGY="$CONFLICT_STRATEGY"
+              if [ "$STRATEGY" = "per-file" ] && [ "$HAS_RULES" != "true" ]; then
+                echo "⚠️  Per-file strategy selected but no rules file found, falling back to auto-merge"
+                STRATEGY="auto-merge"
+              fi
+
+              if merge_with_strategy 12 "$STRATEGY"; then
+                if [ "$IS_NOOP" = "true" ]; then
+                  echo "✅ Local PR #12 recorded as merged (no-op: already up to date with HEAD)"
+                  echo "⚠️  PR #12 commits are already in history (no-op); verifying or restoring PR #12 file state if needed"
+                else
+                  echo "✅ Successfully merged Local PR #12 ($UNMERGED_COUNT commit(s))"
+                fi
+                SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
+                NEW_MERGED="$NEW_MERGED local-12"
+                if [ -f merged_prs.txt ]; then
+                  if grep -qE '^Local PR 12 merged:' merged_prs.txt; then
+                    sed -i -E 's/^Local PR 12 merged:.*/Local PR 12 merged: yes/' merged_prs.txt
+                  else
+                    sed -i '1a Local PR 12 merged: yes' merged_prs.txt
+                  fi
+                fi
+              elif [ $? -eq 2 ]; then
+                echo "🛑 Local PR #12 requires manual resolution - skipping"
+                FAIL_COUNT=$((FAIL_COUNT + 1))
+                SKIPPED="$SKIPPED local-12"
+              else
+                echo "❌ Failed to merge Local PR #12"
+                FAIL_COUNT=$((FAIL_COUNT + 1))
+                SKIPPED="$SKIPPED local-12"
+              fi
+            else
+              echo "❌ Failed to fetch Local PR #12 from origin"
+              FAIL_COUNT=$((FAIL_COUNT + 1))
+              SKIPPED="$SKIPPED local-12"
+            fi
+          fi
+
           for PR in "${PR_ARRAY[@]}"; do
             PR=$(echo "$PR" | xargs)
             if [ -z "$PR" ]; then continue; fi
-            
+
             if echo "$MERGED_PRS" | grep -q "\b$PR\b"; then
               echo "ℹ️  PR #$PR already merged previously - skipping"
               ALREADY_MERGED=$((ALREADY_MERGED + 1))
               continue
             fi
-            
+
             echo "=========================================="
             echo "Processing PR #$PR"
             echo "=========================================="
-            
+
             git fetch upstream pull/$PR/head:pr-$PR
-            
+
             STRATEGY="$CONFLICT_STRATEGY"
             if [ "$STRATEGY" = "per-file" ] && [ "$HAS_RULES" != "true" ]; then
               echo "⚠️  Per-file strategy selected but no rules file found, falling back to auto-merge"
               STRATEGY="auto-merge"
             fi
-            
+
             if merge_with_strategy $PR "$STRATEGY"; then
               echo "✅ Successfully merged PR #$PR"
               SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
@@ -359,14 +433,17 @@ jobs:
               SKIPPED="$SKIPPED $PR"
             fi
           done
-          
+
           if [ ! -z "$NEW_MERGED" ]; then
             echo "📝 Updating tracking file with new PRs..."
             for PR in $NEW_MERGED; do
+              if [ "$PR" = "local-12" ]; then
+                continue
+              fi
               echo "$PR" >> merged_prs.txt
             done
           fi
-          
+
           echo "=========================================="
           echo "📊 Merge Summary:"
           echo "   ✅ Successfully merged: $SUCCESS_COUNT PR(s)"
@@ -377,7 +454,7 @@ jobs:
             echo "   ⚠️  Skipped PRs: $SKIPPED"
           fi
           echo "=========================================="
-          
+
           echo "new_merged_prs=$NEW_MERGED" >> $GITHUB_OUTPUT
           echo "success_count=$SUCCESS_COUNT" >> $GITHUB_OUTPUT
           echo "failed_count=$FAIL_COUNT" >> $GITHUB_OUTPUT
