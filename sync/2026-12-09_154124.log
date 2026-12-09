@@ -1,0 +1,27 @@
+# Sync run 2026-12-09_154124
+Trigger: schedule
+Timestamp: 2026-12-09T15:41:25Z
+
+## Tags
+Upstream tags: 40
+Local tags:    40
+
+## Branch sync report
+=== dev ===
+Before: 8dce5218f3aa623ece6437c7cd036794cd924a49
+Upstream ahead by: 23 commit(s)
+Action: merged
+After:  3d3aa305e34ffd7410571c5c4c94444221f76893
+Preserved: src/modules/rf/rf_jammer.cpp
+Preserved: src/modules/NRF24/nrf_jammer.cpp
+Preserved: src/core/menu_items/NRF24.cpp
+Workflows verify: OK
+Preserved: .github/workflows/
+Push: success (655b23d585c96e5c8bbf6dace69429a90832fb16)
+
+=== main ===
+Before: 129f2072e9a6ba264036e22951f723a014372e7e
+Upstream ahead by: 0 commit(s)
+Action: already up to date (merge was a no-op)
+After:  129f2072e9a6ba264036e22951f723a014372e7e
+
