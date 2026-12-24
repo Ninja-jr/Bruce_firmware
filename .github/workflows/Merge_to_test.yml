@@ -35,7 +35,6 @@ on:
           - "ours"
           - "theirs"
           - "auto-merge"
-          - "manual"
           - "per-file"
       build_env:
         description: 'Select environment to build'
@@ -187,8 +186,7 @@ jobs:
           if [ ! -f merged_prs.txt ]; then
             echo "# PRs merged into ${{ github.event.inputs.test_branch }}" > merged_prs.txt
             echo "Local PR 12 merged: no" >> merged_prs.txt
-            echo "# Format: one upstream PR number per line below" >> merged_prs.txt
-            echo "# Last updated: $(date)" >> merged_prs.txt
+            echo "# Last updated: $(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> merged_prs.txt
             echo "--------------------------" >> merged_prs.txt
             echo "" >> merged_prs.txt
             git add merged_prs.txt
@@ -199,7 +197,7 @@ jobs:
         id: read_merged
         run: |
           if [ -f merged_prs.txt ]; then
-            echo "merged_prs=$(cat merged_prs.txt | grep -E '^[0-9]+$' | tr '\n' ',' | sed 's/,$//')" >> $GITHUB_OUTPUT
+            echo "merged_prs=$(cat merged_prs.txt \vert{} grep -E '^[0-9]+$' | tr '\n' ',' | sed 's/,$//')" >> $GITHUB_OUTPUT
           else
             echo "merged_prs=" >> $GITHUB_OUTPUT
           fi
@@ -220,6 +218,7 @@ jobs:
         id: merge_prs
         env:
           PR_NUMBERS: ${{ github.event.inputs.pr_numbers }}
+          BASE_BRANCH: ${{ github.event.inputs.base_branch }}
           MERGED_PRS: ${{ steps.read_merged.outputs.merged_prs }}
           CONFLICT_STRATEGY: ${{ github.event.inputs.conflict_resolution }}
           HAS_RULES: ${{ steps.check_rules.outputs.has_rules }}
@@ -314,10 +313,6 @@ jobs:
                   return $?
                 fi
                 ;;
-              "manual")
-                echo "🛑 Manual merge required for PR #$PR"
-                return 2
-                ;;
               "abort")
                 echo "❌ Aborting merge of PR #$PR due to conflict"
                 return 1
@@ -336,72 +331,72 @@ jobs:
           fi
           echo "=========================================="
 
-          LOCAL_PR12_MERGED=false
-          if [ -f merged_prs.txt ] && grep -qE '^Local PR 12 merged:\s*yes$' merged_prs.txt; then
-            LOCAL_PR12_MERGED=true
-          fi
-
-          if [ "$LOCAL_PR12_MERGED" = "true" ]; then
-            echo "ℹ️  Local PR #12 already marked as merged (Local PR 12 merged: yes) - skipping"
-            ALREADY_MERGED=$((ALREADY_MERGED + 1))
-          else
-            echo "=========================================="
-            echo "Processing Local PR #12 (from origin)"
-            echo "=========================================="
-
-            if git fetch origin pull/12/head:pr-12 2>/dev/null || git fetch origin refs/heads/pr-12:pr-12 2>/dev/null; then
-              UNMERGED_COUNT=$(git rev-list --count HEAD..pr-12 2>/dev/null || echo "0")
-              IS_NOOP=false
-              if [ "$UNMERGED_COUNT" -eq 0 ]; then
-                IS_NOOP=true
-                echo "ℹ️  No-op merge detected for Local PR #12: 0 commits ahead of HEAD (commits already present in current branch/base, e.g., dev)"
-              else
-                echo "📦 Local PR #12 has $UNMERGED_COUNT commit(s) ahead of HEAD"
-              fi
-
-              STRATEGY="$CONFLICT_STRATEGY"
-              if [ "$STRATEGY" = "per-file" ] && [ "$HAS_RULES" != "true" ]; then
-                echo "⚠️  Per-file strategy selected but no rules file found, falling back to auto-merge"
-                STRATEGY="auto-merge"
-              fi
-
-              if merge_with_strategy 12 "$STRATEGY"; then
-                if [ "$IS_NOOP" = "true" ]; then
-                  echo "✅ Local PR #12 recorded as merged (no-op: already up to date with HEAD)"
-                  echo "⚠️  PR #12 commits are already in history (no-op); verifying or restoring PR #12 file state if needed"
-                else
-                  echo "✅ Successfully merged Local PR #12 ($UNMERGED_COUNT commit(s))"
-                fi
-                SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
-                NEW_MERGED="$NEW_MERGED local-12"
-                if [ -f merged_prs.txt ]; then
-                  if grep -qE '^Local PR 12 merged:' merged_prs.txt; then
-                    sed -i -E 's/^Local PR 12 merged:.*/Local PR 12 merged: yes/' merged_prs.txt
-                  else
-                    sed -i '1a Local PR 12 merged: yes' merged_prs.txt
-                  fi
-                fi
-              elif [ $? -eq 2 ]; then
-                echo "🛑 Local PR #12 requires manual resolution - skipping"
-                FAIL_COUNT=$((FAIL_COUNT + 1))
-                SKIPPED="$SKIPPED local-12"
-              else
-                echo "❌ Failed to merge Local PR #12"
-                FAIL_COUNT=$((FAIL_COUNT + 1))
-                SKIPPED="$SKIPPED local-12"
-              fi
-            else
-              echo "❌ Failed to fetch Local PR #12 from origin"
-              FAIL_COUNT=$((FAIL_COUNT + 1))
-              SKIPPED="$SKIPPED local-12"
+          if [ "$BASE_BRANCH" = "upstream/dev" ]; then
+            LOCAL_PR12_MERGED=false
+            if [ -f merged_prs.txt ] && grep -qE '^Local PR 12 merged:\s*yes$' merged_prs.txt; then
+              LOCAL_PR12_MERGED=true
             fi
+
+            if [ "$LOCAL_PR12_MERGED" = "true" ]; then
+              echo "ℹ️  Local PR #12 already marked as merged (Local PR 12 merged: yes) - skipping"
+              ALREADY_MERGED=$((ALREADY_MERGED + 1))
+            else
+              echo "=========================================="
+              echo "Processing Local PR #12 (from origin)"
+              echo "=========================================="
+
+              if git fetch origin pull/12/head:pr-12 2>/dev/null || git fetch origin refs/heads/pr-12:pr-12 2>/dev/null; then
+                UNMERGED_COUNT=$(git rev-list --count HEAD..pr-12 2>/dev/null || echo "0")
+                IS_NOOP=false
+                if [ "$UNMERGED_COUNT" -eq 0 ]; then
+                  IS_NOOP=true
+                  echo "ℹ️  No-op merge detected for Local PR #12: 0 commits ahead of HEAD (commits already present in current branch/base, e.g., dev)"
+                else
+                  echo "📦 Local PR #12 has $UNMERGED_COUNT commit(s) ahead of HEAD"
+                fi
+
+                STRATEGY="$CONFLICT_STRATEGY"
+                if [ "$STRATEGY" = "per-file" ] && [ "$HAS_RULES" != "true" ]; then
+                  echo "⚠️  Per-file strategy selected but no rules file found, falling back to auto-merge"
+                  STRATEGY="auto-merge"
+                fi
+
+                if merge_with_strategy 12 "$STRATEGY"; then
+                  if [ "$IS_NOOP" = "true" ]; then
+                    echo "✅ Local PR #12 recorded as merged (no-op: already up to date with HEAD)"
+                    echo "⚠️  PR #12 commits are already in history (no-op); verifying or restoring PR #12 file state if needed"
+                  else
+                    echo "✅ Successfully merged Local PR #12 ($UNMERGED_COUNT commit(s))"
+                  fi
+                  SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
+                  NEW_MERGED="$NEW_MERGED local-12"
+                  if [ -f merged_prs.txt ]; then
+                    if grep -qE '^Local PR 12 merged:' merged_prs.txt; then
+                      sed -i -E 's/^Local PR 12 merged:.*/Local PR 12 merged: yes/' merged_prs.txt
+                    else
+                      sed -i '1a Local PR 12 merged: yes' merged_prs.txt
+                    fi
+                  fi
+                else
+                  echo "❌ Failed to merge Local PR #12"
+                  FAIL_COUNT=$((FAIL_COUNT + 1))
+                  SKIPPED="$SKIPPED local-12"
+                fi
+              else
+                echo "❌ Failed to fetch Local PR #12 from origin"
+                FAIL_COUNT=$((FAIL_COUNT + 1))
+                SKIPPED="$SKIPPED local-12"
+              fi
+            fi
+          else
+            echo "ℹ️  Skipping Local PR #12 (base_branch is '$BASE_BRANCH', expected 'upstream/dev')"
           fi
 
           for PR in "${PR_ARRAY[@]}"; do
             PR=$(echo "$PR" | xargs)
             if [ -z "$PR" ]; then continue; fi
 
-            if echo "$MERGED_PRS" | grep -q "\b$PR\b"; then
+            if echo "$MERGED_PRS" \vert{} grep -q "\b$PR\b"; then
               echo "ℹ️  PR #$PR already merged previously - skipping"
               ALREADY_MERGED=$((ALREADY_MERGED + 1))
               continue
@@ -422,15 +417,11 @@ jobs:
             if merge_with_strategy $PR "$STRATEGY"; then
               echo "✅ Successfully merged PR #$PR"
               SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
-              NEW_MERGED="$NEW_MERGED $PR"
-            elif [ $? -eq 2 ]; then
-              echo "🛑 PR #$PR requires manual resolution - skipping"
-              FAIL_COUNT=$((FAIL_COUNT + 1))
-              SKIPPED="$SKIPPED $PR"
+              NEW_MERGED="$NEW_MERGED$PR"
             else
               echo "❌ Failed to merge PR #$PR"
               FAIL_COUNT=$((FAIL_COUNT + 1))
-              SKIPPED="$SKIPPED $PR"
+              SKIPPED="$SKIPPED$PR"
             fi
           done
 
@@ -442,6 +433,15 @@ jobs:
               fi
               echo "$PR" >> merged_prs.txt
             done
+          fi
+
+          if [ -f merged_prs.txt ] && ! git diff --quiet merged_prs.txt; then
+            NOW=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
+            if grep -qE '^# Last updated:' merged_prs.txt; then
+              sed -i -E "s|^# Last updated:.*|# Last updated: $NOW|" merged_prs.txt
+            else
+              sed -i "/^--------------------------$/i # Last updated: $NOW" merged_prs.txt
+            fi
           fi
 
           echo "=========================================="
@@ -557,12 +557,12 @@ jobs:
       - name: Compile firmware
         run: |
           mkdir -p /tmp/full /tmp/issues
-          platformio run -e "${{ env.SELECTED_ENV }}" 2>&1 | tee /tmp/full/${{ env.SELECTED_ENV }}.log
+          platformio run -e "${{ env.SELECTED_ENV }}" 2>&1 \vert{} tee /tmp/full/${{ env.SELECTED_ENV }}.log
           grep -E '^[^ :]+\.(c|cc|cpp|cxx|h|hpp|ino|S):[0-9]+(:[0-9]+)?: ' /tmp/full/${{ env.SELECTED_ENV }}.log \
             > /tmp/issues/${{ env.SELECTED_ENV }}.log || true
 
       - name: Upload full build log
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v8
         if: always()
         with:
           name: full-log-${{ env.SELECTED_ENV }}
@@ -571,7 +571,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload issues log
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v8
         if: always()
         with:
           name: issues-log-${{ env.SELECTED_ENV }}
@@ -584,113 +584,4 @@ jobs:
         if: always()
         with:
           path: ${{ github.workspace }}.pio
-          key: Bruce-pio-${{ env.SELECTED_ENV }}-${{ github.run_id }}-${{ github.run_attempt }}
-
-      - name: Upload Artifacts
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Bruce-${{ env.SELECTED_ENV }}-${{ env.VERSION_NAME }}
-          path: Bruce-*.*
-          retention-days: 30
-          if-no-files-found: ignore
-
-      - name: Checkout logs branch
-        if: always()
-        uses: actions/checkout@v4
-        with:
-          ref: logs
-          fetch-depth: 0
-        continue-on-error: true
-
-      - name: Create logs branch if missing
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
-            git checkout --orphan logs
-            git rm -rf . 2>/dev/null || true
-            cat > README.md << 'EOF'
-          # Build Logs
-
-          Automated build and sync logs from the Bruce firmware (Ninja-Jr's fork) builds.
-
-          ## Structure
-
-          - `logs/<branch>/<timestamp>/full/` — complete `platformio run` output per board
-          - `logs/<branch>/<timestamp>/issues/` — filtered errors and warnings only
-          - `sync/<timestamp>.log` — per-run transcript of the dev/main sync with upstream
-
-          Each timestamp is a single workflow run. Old entries can be pruned freely; only the latest matters for debugging.
-
-          ## Retention
-
-          - `sync/` logs older than 30 days are pruned automatically on each sync run.
-          - `logs/` entries are not pruned automatically and can be cleaned up manually.
-
-          ## Notes
-
-          - Binary artifacts are not stored here — they live in the workflow's Artifacts section.
-          - Generated content is overwritten on every run. The only hand-edited file is this README.
-          EOF
-            git add README.md
-            git commit -m "chore: initialize logs branch [skip ci]"
-          fi
-
-      - name: Write logs to tree
-        if: always()
-        run: |
-          BRANCH_NAME="${{ github.event.inputs.test_branch }}"
-          RUN_TS=$(date -u +%Y-%m-%d_%H%M%S)
-          DEST="logs/${BRANCH_NAME}/${RUN_TS}"
-          mkdir -p "${DEST}/full" "${DEST}/issues"
-          cp /tmp/full/${{ env.SELECTED_ENV }}.log "${DEST}/full/" 2>/dev/null || true
-          cp /tmp/issues/${{ env.SELECTED_ENV }}.log "${DEST}/issues/" 2>/dev/null || true
-          echo "Writing logs to ${DEST}"
-
-      - name: Commit and push logs
-        if: always()
-        env:
-          PAT: ${{ secrets.SYNC_PAT }}
-        run: |
-          git add logs/
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: update build logs for ${{ github.event.inputs.test_branch }} [skip ci]"
-            git push https://x-access-token:${PAT}@github.com/${{ github.repository }}.git HEAD:logs
-          else
-            echo "No changes to commit"
-          fi
-
-      - name: Delete log artifacts
-        if: always()
-        uses: geekyeggo/delete-artifact@v5
-        with:
-          name: |
-            full-log-*
-            issues-log-*
-          failOnError: false
-
-      - name: Display Build Info
-        if: always()
-        run: |
-          echo "=========================================="
-          echo "Build result:"
-          echo "   Environment: ${{ env.SELECTED_ENV }}"
-          echo "   Version: ${{ env.VERSION_NAME }}"
-          echo "   Branch: ${{ github.event.inputs.test_branch }}"
-          echo "   Git Hash: $(git rev-parse --short HEAD)"
-          echo "=========================================="
-
-  skip-build:
-    name: Skip Build (No PRs Merged)
-    runs-on: ubuntu-latest
-    needs: merge-prs-to-test
-    if: needs.merge-prs-to-test.outputs.success_count == 0
-    steps:
-      - name: Display skip message
-        run: |
-          echo "=========================================="
-          echo "ℹ️  No new PRs were merged."
-          echo "ℹ️  Skipping build step."
-          echo "=========================================="
+          
