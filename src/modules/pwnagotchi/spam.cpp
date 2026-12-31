@@ -103,7 +103,7 @@ void send_pwnagotchi_beacon(uint8_t channel, const char *face, const char *name)
     }
 
     // Définir le canal et envoyer la trame
-    esp_wifi_set_channel(channel, WIFI_SECOND_CHAN_NONE);
+    esp_wifi_set_channel(wifiConstrainChannel(channel), WIFI_SECOND_CHAN_NONE);
     wifiRawTx(WIFI_IF_AP, beacon_frame, sizeof(beacon_frame));
 }
 
@@ -391,6 +391,7 @@ void send_pwnagotchi_beacon_main() {
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap_config));
 
     ESP_ERROR_CHECK(esp_wifi_start());
+    wifiApplyTxPowerConfig();
 
     // Load faces and names from the file
     loadFacesAndNames();

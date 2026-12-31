@@ -3477,7 +3477,7 @@ void karma_setup() {
         displayTextLine("Starting WiFi...");
         delay(500);
 
-        WiFi.mode(WIFI_MODE_APSTA);
+        wifiSetMode(WIFI_MODE_APSTA);
         delay(100);
 
         displayTextLine("WiFi started!");
@@ -3631,8 +3631,7 @@ void karma_setup() {
     esp_wifi_set_promiscuous_filter(&filter);
     esp_wifi_set_promiscuous(true);
     esp_wifi_set_promiscuous_rx_cb(probe_sniffer);
-    wifi_second_chan_t secondCh = WIFI_SECOND_CHAN_NONE;
-    esp_wifi_set_channel(pgm_read_byte(&karma_channels[channl % 14]), secondCh);
+    setChannelWithSecond(pgm_read_byte(&karma_channels[channl % 14]));
     isInitialized = true;
     vTaskDelay(1000 / portTICK_RATE_MS);
     screenNeedsRedraw = true;
@@ -3644,7 +3643,7 @@ void karma_setup() {
             esp_wifi_set_promiscuous(true);
             esp_wifi_set_promiscuous_rx_cb(probe_sniffer);
             auto_hopping = true;
-            esp_wifi_set_channel(pgm_read_byte(&karma_channels[channl % 14]), secondCh);
+            setChannelWithSecond(pgm_read_byte(&karma_channels[channl % 14]));
             screenNeedsRedraw = true;
         }
         if (returnToMenu) {

@@ -48,6 +48,7 @@ static void ca_start_wifi() {
     e = esp_wifi_start();
     if (e != ESP_OK && e != ESP_ERR_WIFI_INIT_STATE)
         Serial.printf("[ChAnalyzer] wifi_start: %s\n", esp_err_to_name(e));
+    wifiApplyTxPowerConfig();
     esp_wifi_set_promiscuous(true);
     // Capture every frame type so the airtime estimate reflects real load.
     wifi_promiscuous_filter_t filt = {};
@@ -67,6 +68,14 @@ static void ca_stop_wifi() {
 
 void channel_analyzer_setup() {
     returnToMenu = false;
+    bool anyChannelAllowed = false;
+    for (uint8_t channel : CA_CHANNELS) {
+        if (wifiChannelAllowed(channel)) anyChannelAllowed = true;
+    }
+    if (!anyChannelAllowed) {
+        displayError("No analyzer channels in configured range", true);
+        return;
+    }
 
     uint8_t load[WifiSpectrumView::CH_MAX] = {0};
     uint8_t peak[WifiSpectrumView::CH_MAX] = {0};
@@ -96,6 +105,10 @@ void channel_analyzer_setup() {
         if (check(DownPress) && dwell > 150) dwell -= 100; // shorter dwell = faster sweep
 
         uint8_t ch = CA_CHANNELS[idx];
+        if (!wifiChannelAllowed(ch)) {
+            idx = (idx + 1) % CA_NCH;
+            continue;
+        }
         esp_wifi_set_channel(ch, WIFI_SECOND_CHAN_NONE);
 
         // reset counters for this dwell window

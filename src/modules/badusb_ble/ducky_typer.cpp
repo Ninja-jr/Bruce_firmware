@@ -898,7 +898,7 @@ void ducky_setup(HIDInterface *&hid, bool ble) {
             // Double cleanup before starting
             if (ble) safeCleanupDuckyBLE(hid);
             ducky_startKb(hid, ble, 2); // functionId 2 = BadUSB
-            if (returnToMenu) goto EXIT;
+            if (returnToMenu || hid == nullptr) goto EXIT;
             first_time = false;
             if (!ble) {
 #if !defined(USB_as_HID)
@@ -2104,7 +2104,7 @@ void ducky_keyboard(HIDInterface *&hid, bool ble) {
     // Double cleanup before starting
     if (ble) safeCleanupDuckyBLE(hid);
     ducky_startKb(hid, ble, 0); // functionId 0 = Keyboard
-    if (returnToMenu) return;
+    if (returnToMenu || hid == nullptr) return;
 
     if (ble) {
         displayTextLine("Waiting Victim");
@@ -2290,6 +2290,11 @@ void MediaCommands(HIDInterface *hid, bool ble) {
     // Double cleanup before starting
     safeCleanupDuckyBLE(hid);
     ducky_startKb(hid, true, 1); // functionId 1 = Media
+    // ducky_startKb leaves hid null when it bails out (e.g. "Low RAM")
+    if (hid == nullptr) {
+        returnToMenu = true;
+        return;
+    }
 
     displayTextLine("Pairing...");
 
@@ -2495,6 +2500,11 @@ void PresenterMode(HIDInterface *&hid, bool ble) {
     // Double cleanup before starting
     if (ble) safeCleanupDuckyBLE(hid);
     ducky_startKb(hid, ble, 3); // functionId 3 = Presenter
+    // ducky_startKb leaves hid null when it bails out (e.g. "Low RAM")
+    if (hid == nullptr) {
+        returnToMenu = true;
+        return;
+    }
 
     displayTextLine("Pairing...");
 

@@ -195,6 +195,7 @@ bool _connectToWifiNetwork(const String &ssid, const String &pwd, int32_t channe
 }
 
 bool _setupAP() {
+    if (!(WiFi.getMode() & WIFI_MODE_AP) && !wifiSetMode(WIFI_AP)) return false;
     IPAddress AP_GATEWAY(172, 0, 0, 1);
     WiFi.softAPConfig(AP_GATEWAY, AP_GATEWAY, IPAddress(255, 255, 255, 0));
     setConfiguredWifiHostname();

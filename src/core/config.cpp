@@ -49,6 +49,10 @@ JsonDocument BruceConfig::toJson() const {
     setting["wifiHostname"] = wifiHostname;
     setting["wifiHostnameEnabled"] = wifiHostnameEnabled;
     setting["wifiMAC"] = wifiMAC; //@IncursioHack
+    setting["wifiCountryCode"] = wifiCountryCode;
+    setting["wifiChannelStart"] = wifiChannelStart;
+    setting["wifiChannelCount"] = wifiChannelCount;
+    setting["wifiTxPowerDbm"] = wifiTxPowerDbm;
     setting["TerminalLog"] = TerminalLog;
 
     JsonArray _evilWifiNames = setting["evilWifiNames"].to<JsonArray>();
@@ -322,6 +326,30 @@ void BruceConfig::fromFile(bool checkFS) {
         count++;
         log_e("wifiMAC not found, using default");
     }
+    if (!setting["wifiCountryCode"].isNull()) {
+        wifiCountryCode = setting["wifiCountryCode"].as<String>();
+    } else {
+        wifiCountryCode = "US";
+        count++;
+    }
+    if (!setting["wifiChannelStart"].isNull()) {
+        wifiChannelStart = setting["wifiChannelStart"].as<uint8_t>();
+    } else {
+        wifiChannelStart = 1;
+        count++;
+    }
+    if (!setting["wifiChannelCount"].isNull()) {
+        wifiChannelCount = setting["wifiChannelCount"].as<uint8_t>();
+    } else {
+        wifiChannelCount = 14;
+        count++;
+    }
+    if (!setting["wifiTxPowerDbm"].isNull()) {
+        wifiTxPowerDbm = setting["wifiTxPowerDbm"].as<uint8_t>();
+    } else {
+        wifiTxPowerDbm = 20;
+        count++;
+    }
     if (!setting["TerminalLog"].isNull()) {
         TerminalLog = setting["TerminalLog"].as<bool>();
     } else {
@@ -465,6 +493,15 @@ void BruceConfig::fromFile(bool checkFS) {
         log_e("Fail to load qrCodes");
     }
 
+    String savedCountryCode = wifiCountryCode;
+    uint8_t savedChannelStart = wifiChannelStart;
+    uint8_t savedChannelCount = wifiChannelCount;
+    uint8_t savedTxPowerDbm = wifiTxPowerDbm;
+    bool wifiRadioChanged =
+        !validateWifiCountryCode() || !validateWifiChannelRange() || !validateWifiTxPower();
+    wifiRadioChanged |= savedCountryCode != wifiCountryCode || savedChannelStart != wifiChannelStart ||
+                        savedChannelCount != wifiChannelCount || savedTxPowerDbm != wifiTxPowerDbm;
+    if (wifiRadioChanged) count++;
     validateConfig();
     if (count > 0) saveFile();
 
@@ -507,6 +544,9 @@ void BruceConfig::validateConfig() {
     validateSoundVolumeValue();
     validateSystemSoundsEnabledValue();
     validateWifiAtStartupValue();
+    validateWifiCountryCode();
+    validateWifiChannelRange();
+    validateWifiTxPower();
 #ifdef HAS_RGB_LED
     validateLedBrightValue();
     validateLedColorValue();
