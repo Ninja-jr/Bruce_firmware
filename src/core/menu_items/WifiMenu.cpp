@@ -16,6 +16,7 @@
 #include "modules/wifi/karma_attack.h"
 #include "modules/wifi/mdns_discovery.h"
 #include "modules/wifi/netcut.h"
+#include "modules/wifi/wake_on_lan.h"
 #include "modules/wifi/responder.h"
 #include "modules/wifi/scan_hosts.h"
 #include "modules/wifi/sniffer.h"
