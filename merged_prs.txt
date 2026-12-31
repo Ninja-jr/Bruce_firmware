@@ -1,7 +1,7 @@
 # PRs merged into test2
 Local PR 12 merged: yes
 # Format: one PR number per line
-# Last updated: Tue Dec  1 19:26:02 UTC 2026
+# Last updated: 2026-12-31 16:54:04 UTC
 --------------------------
 
 2782
@@ -31,3 +31,18 @@ Local PR 12 merged: yes
 3191
 3195
 3197
+3236
+3243
+3255
+3256
+3257
+3258
+3263
+3269
+3270
+3281
+3282
+3284
+3285
+3291
+3299
