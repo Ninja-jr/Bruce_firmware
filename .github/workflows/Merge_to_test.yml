@@ -562,7 +562,7 @@ jobs:
             > /tmp/issues/${{ env.SELECTED_ENV }}.log || true
 
       - name: Upload full build log
-        uses: actions/upload-artifact@v8
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: full-log-${{ env.SELECTED_ENV }}
@@ -571,7 +571,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload issues log
-        uses: actions/upload-artifact@v8
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: issues-log-${{ env.SELECTED_ENV }}
@@ -587,7 +587,7 @@ jobs:
           key: Bruce-pio-${{ env.SELECTED_ENV }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload Artifacts
-        uses: actions/upload-artifact@v8
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Bruce-${{ env.SELECTED_ENV }}-${{ env.VERSION_NAME }}
